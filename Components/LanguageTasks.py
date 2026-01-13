@@ -4,10 +4,11 @@ import os
 
 load_dotenv()
 
-api_key = os.getenv("OPENAI_API")
+api_key = os.getenv("GOOGLE_API_KEY")
 
 if not api_key:
-    raise ValueError("API key not found. Make sure it is defined in the .env file.")
+    # Print warning instead of raising error to allow imports without key
+    print("Warning: GOOGLE_API_KEY not found in .env file.")
 
 class JSONResponse(BaseModel):
     """
@@ -50,13 +51,20 @@ Return a JSON object with the following structure:
 
 
 def GetHighlight(Transcription):
-    from langchain_openai import ChatOpenAI
+    from langchain_google_genai import ChatGoogleGenerativeAI
     
+    if not api_key:
+        print("ERROR: GOOGLE_API_KEY not found. Please set it in your .env file.")
+        return None, None
+
     try:
-        llm = ChatOpenAI(
-            model="gpt-5-nano",  # Much cheaper than gpt-4o
+        model_name = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+        print(f"Using Gemini model: {model_name}")
+
+        llm = ChatGoogleGenerativeAI(
+            model=model_name,
             temperature=1.0,
-            api_key = api_key
+            google_api_key=api_key
         )
 
         from langchain.prompts import ChatPromptTemplate
@@ -66,7 +74,8 @@ def GetHighlight(Transcription):
                 ("user",Transcription)
             ]
         )
-        chain = prompt |llm.with_structured_output(JSONResponse,method="function_calling")
+
+        chain = prompt | llm.with_structured_output(JSONResponse)
         
         print("Calling LLM for highlight selection...")
         response = chain.invoke({"Transcription":Transcription})
@@ -127,4 +136,5 @@ def GetHighlight(Transcription):
         return None, None
 
 if __name__ == "__main__":
-    print(GetHighlight(User))
+    # print(GetHighlight(User))
+    pass

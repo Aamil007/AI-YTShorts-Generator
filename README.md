@@ -1,6 +1,6 @@
 # AI YouTube Shorts Generator
 
-AI-powered tool to automatically generate engaging YouTube Shorts from long-form videos. Uses GPT-4o-mini and Whisper to extract highlights, add subtitles, and crop videos vertically for social media.
+AI-powered tool to automatically generate engaging YouTube Shorts from long-form videos. Uses Google Gemini (default: Gemini 2.5 Flash) and Whisper to extract highlights, add subtitles, and crop videos vertically for social media.
 
 ![longshorts](https://github.com/user-attachments/assets/3f5d1abf-bf3b-475f-8abf-5e253003453a)
 
@@ -8,7 +8,7 @@ AI-powered tool to automatically generate engaging YouTube Shorts from long-form
 
 - **🎬 Flexible Input**: Supports both YouTube URLs and local video files
 - **🎤 GPU-Accelerated Transcription**: CUDA-enabled Whisper for fast speech-to-text
-- **🤖 AI Highlight Selection**: GPT-5-nano automatically finds the most engaging 2-minute segments
+- **🤖 AI Highlight Selection**: Google Gemini (e.g., Gemini 2.5 Flash) automatically finds the most engaging 2-minute segments
 - **✅ Interactive Approval**: Review and approve/regenerate selections with 15-second auto-approve timeout
 - **📝 Auto Subtitles**: Stylized captions with Franklin Gothic font burned into video
 - **🎯 Smart Cropping**: 
@@ -27,7 +27,7 @@ AI-powered tool to automatically generate engaging YouTube Shorts from long-form
 - FFmpeg with development headers
 - NVIDIA GPU with CUDA support (optional, but recommended for faster transcription)
 - ImageMagick (for subtitle rendering)
-- OpenAI API key
+- Google API key (for Gemini)
 
 ### Steps
 
@@ -63,7 +63,9 @@ AI-powered tool to automatically generate engaging YouTube Shorts from long-form
    
    Create a `.env` file in the project root:
    ```bash
-   OPENAI_API=your_openai_api_key_here
+   GOOGLE_API_KEY=your_google_api_key_here
+   # Optional: Select Gemini model (defaults to gemini-2.5-flash)
+   GEMINI_MODEL=gemini-2.5-flash
    ```
 
 ## Usage
@@ -121,7 +123,7 @@ Auto-selecting highest quality in 5 seconds...
 2. **Resolution Selection**: Choose video quality (5s timeout, auto-selects highest)
 3. **Extract Audio**: Converts to WAV format
 4. **Transcribe**: GPU-accelerated Whisper transcription (~30s for 5min video)
-5. **AI Analysis**: GPT-4o-mini selects most engaging 2-minute segment
+5. **AI Analysis**: Gemini 2.5 Flash selects most engaging 2-minute segment
 6. **Interactive Approval**: Review selection, regenerate if needed, or auto-approve in 15s
 7. **Extract Clip**: Crops selected timeframe
 8. **Smart Crop**: 
@@ -168,7 +170,7 @@ Edit `Components/Subtitles.py`:
 ### Highlight Selection Criteria
 Edit `Components/LanguageTasks.py`:
 - **Prompt**: Line 29 (adjust what's "interesting, useful, surprising, controversial, or thought-provoking")
-- **Model**: Line 54 (`model="gpt-4o-mini"`)
+- **Model**: Can be set via `GEMINI_MODEL` environment variable or edited in code (defaults to `gemini-2.5-flash`).
 - **Temperature**: Line 55 (`temperature=1.0`)
 
 ### Motion Tracking
